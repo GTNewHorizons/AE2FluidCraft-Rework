@@ -7,16 +7,19 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.IInventory;
+import net.minecraft.item.ItemStack;
 
 import com.glodblock.github.FluidCraft;
 import com.glodblock.github.common.item.ItemFluidPacket;
 import com.glodblock.github.inventory.IDualHost;
 import com.glodblock.github.inventory.slot.OptionalFluidSlotFakeTypeOnly;
 import com.glodblock.github.network.SPacketFluidUpdate;
+import com.glodblock.github.util.Util;
 
 import appeng.api.storage.data.IAEFluidStack;
 import appeng.container.ContainerSubGui;
 import appeng.container.slot.IOptionalSlotHost;
+import appeng.container.slot.SlotFake;
 import appeng.util.item.AEFluidStack;
 
 public class ContainerFluidInterface extends ContainerSubGui implements IOptionalSlotHost {
@@ -43,6 +46,12 @@ public class ContainerFluidInterface extends ContainerSubGui implements IOptiona
     @Override
     public boolean isSlotEnabled(int idx) {
         return idx >= 0 && idx < 6;
+    }
+
+    @Override
+    public SlotFake getValidDestinationFakeSlot(ItemStack stackInSlot) {
+        ItemStack displayStack = ItemFluidPacket.newDisplayStack(Util.getFluidFromItem(stackInSlot));
+        return displayStack == null ? null : super.getValidDestinationFakeSlot(displayStack);
     }
 
     @Override
