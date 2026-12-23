@@ -149,7 +149,7 @@ public class BlockCertusQuartzTank extends BaseBlockContainer implements IRegist
             return true;
         } else if (FluidContainerRegistry.isEmptyContainer(itemInHand)) {
             // Fill the container in hand from the tank
-            FluidStack available = tank.getTankInfo(true)[0].fluid;
+            FluidStack available = tank.drain(ForgeDirection.UNKNOWN, Integer.MAX_VALUE, false);
             ItemStack filled = FluidContainerRegistry.fillFluidContainer(available, itemInHand);
             FluidStack fluid = FluidContainerRegistry.getFluidForFilledItem(filled);
 
@@ -174,9 +174,9 @@ public class BlockCertusQuartzTank extends BaseBlockContainer implements IRegist
 
             if (fluid != null && fluid.amount > 0) {
                 // Fill the tank from the container in hand
-                int filled = tank.fill(ForgeDirection.UNKNOWN, fluid, true);
-                if (filled > 0 && !isCreativeMode) {
-                    fluidContainer.drain(singleContainerItem, filled, true);
+                int space = tank.fill(ForgeDirection.UNKNOWN, fluid, false);
+                FluidStack drained = fluidContainer.drain(singleContainerItem, space, true);
+                if (tank.fill(ForgeDirection.UNKNOWN, drained, true) > 0 && !isCreativeMode) {
                     replaceItemInInventory(worldObj, player, itemInHand, singleContainerItem);
                 }
             } else {

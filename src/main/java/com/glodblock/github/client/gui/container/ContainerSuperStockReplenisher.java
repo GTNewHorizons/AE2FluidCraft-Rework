@@ -87,8 +87,14 @@ public class ContainerSuperStockReplenisher extends AEBaseContainer implements I
 
     @Override
     public ItemStack slotClick(int slotId, int clickedButton, int mode, EntityPlayer player) {
-        if (slotId == 0 && player.inventory.getItemStack() == null && isConfigurated()) return null;
+        if (slotId == 0 && (mode != 0 || player.inventory.getItemStack() == null) && isConfigurated()) return null;
         return super.slotClick(slotId, clickedButton, mode, player);
+    }
+
+    @Override
+    public void swapSlotContents(int slotA, int slotB) {
+        if ((slotA == 0 || slotB == 0) && isConfigurated()) return;
+        super.swapSlotContents(slotA, slotB);
     }
 
     @Override
