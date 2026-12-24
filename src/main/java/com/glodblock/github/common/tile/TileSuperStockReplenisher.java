@@ -424,8 +424,8 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
     }
 
     public void notifyNeighbors() {
+        this.markDirty();
         if (this.getWorldObj() != null) {
-            this.markDirty();
             this.getWorldObj().notifyBlocksOfNeighborChange(this.xCoord, this.yCoord, this.zCoord, this.getBlockType());
         }
     }
@@ -568,12 +568,12 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
 
     @Override
     public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain) {
-        return (this.isFullStockMode() && !this.isSlotsAccessible()) ? null : invFluids.drain(from, resource, doDrain);
+        return (this.isSlotsAccessible()) ? invFluids.drain(from, resource, doDrain) : null;
     }
 
     @Override
     public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain) {
-        return (this.isFullStockMode() && !this.isSlotsAccessible()) ? null : invFluids.drain(from, maxDrain, doDrain);
+        return (this.isSlotsAccessible()) ? invFluids.drain(from, maxDrain, doDrain) : null;
     }
 
     @Override
@@ -583,18 +583,16 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
 
     @Override
     public boolean canDrain(ForgeDirection from, Fluid fluid) {
-        return (this.isFullStockMode() && !this.isSlotsAccessible()) ? false : invFluids.canDrain(from, fluid);
+        return (this.isSlotsAccessible()) ? invFluids.canDrain(from, fluid) : false;
     }
 
     @Override
     public FluidTankInfo[] getTankInfo(ForgeDirection from) {
-        return (this.isFullStockMode() && !this.isSlotsAccessible()) ? new FluidTankInfo[0]
-                : invFluids.getTankInfo(from);
+        return (this.isSlotsAccessible()) ? invFluids.getTankInfo(from) : new FluidTankInfo[0];
     }
 
     @Override
     public void onFluidInventoryChanged(IAEFluidTank inv, int slot) {
-        this.markDirty();
         checkSlotsAccessible();
     }
 
@@ -632,7 +630,6 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         configFluids.readFromNBT(data, "configFluids");
         cell.readFromNBT(data, "cellHolder");
         isFullStockMode = data.getBoolean("isFullStockMode");
-        checkSlotsAccessible();
         isSlotsAccessible = data.getBoolean("isSlotsAccessible");
         totalBytes = data.getLong("totalBytes");
         getProxy().setIdlePowerUsage(data.getDouble("powerDraw"));
@@ -647,6 +644,7 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         configFluids.writeToNBT(data, "configFluids");
         cell.writeToNBT(data, "cellHolder");
         data.setBoolean("isFullStockMode", isFullStockMode);
+        checkSlotsAccessible();
         data.setBoolean("isSlotsAccessible", isSlotsAccessible);
         data.setLong("totalBytes", totalBytes);
         data.setDouble("powerDraw", getProxy().getIdlePowerUsage());
