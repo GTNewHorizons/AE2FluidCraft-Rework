@@ -55,7 +55,12 @@ public class GuiSuperStockReplenisher extends AEBaseGui {
                 guiLeft - 18,
                 guiTop + 8,
                 "stock mode button",
-                this.containerSuperStockReplenisher.isFullStockMode() ? "fullstockMode" : "normalMode",
+                switch (this.containerSuperStockReplenisher.stockModeSync.get()) {
+                case 0 -> "normalMode";
+                case 1 -> "fullstockMode";
+                case 2 -> "partialstockMode";
+                default -> "normalMode";
+                },
                 true);
         this.containerSuperStockReplenisher.setModeButton(this.StockModeButton);
         buttonList.add(this.StockModeButton);
@@ -144,10 +149,14 @@ public class GuiSuperStockReplenisher extends AEBaseGui {
     protected void actionPerformed(final GuiButton btn) {
         if (actionPerformedCustomButtons(btn)) return;
         if (btn == StockModeButton) {
-            boolean newMode = !containerSuperStockReplenisher.isFullStockMode();
-            this.containerSuperStockReplenisher.setFullStockMode(newMode);
-            StockModeButton.set(newMode ? "fullstockMode" : "normalMode");
-
+            int newMode = (this.containerSuperStockReplenisher.stockModeSync.get() + 1) % 3;
+            this.containerSuperStockReplenisher.stockModeSync.set(newMode);
+            StockModeButton.set(switch (newMode) {
+                case 0 -> "normalMode";
+                case 1 -> "fullstockMode";
+                case 2 -> "partialstockMode";
+                default -> "normalMode";
+            });
             this.flushPendingSync();
         }
         super.actionPerformed(btn);
