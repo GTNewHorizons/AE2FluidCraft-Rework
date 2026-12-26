@@ -165,7 +165,7 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
                     long invSize = invFluid.getStackSize();
                     long confSize = ifs.getStackSize();
                     if ((!this.isFullStockMode() && (invSize < confSize / 2f))
-                            || (this.isFullStockMode() && (invSize < confSize))) {
+                            || (this.isFullStockMode() && this.isConfigSlotChanged && (invSize < confSize))) {
                         ifs.setStackSize(confSize - invSize);
                         requestFluid(ifs, i);
                     } else if (invSize > confSize) {
@@ -195,7 +195,7 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
                     int invSize = invItem.stackSize;
                     int confSize = (int) is.getStackSize();
                     if ((!this.isFullStockMode() && (invSize < confSize / 2f))
-                            || ((this.isFullStockMode()) && (invSize < confSize))) {
+                            || (this.isFullStockMode() && this.isConfigSlotChanged && (invSize < confSize))) {
                         is.setStackSize(confSize - invSize);
                         requestItem(is, i);
                     } else if (invItem.stackSize > confSize) {
