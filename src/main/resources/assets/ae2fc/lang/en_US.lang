@@ -177,6 +177,8 @@ ae2fc.tooltip.restock.off=Toggle Restock
 ae2fc.tooltip.restock.off.hint=Disable
 ae2fc.tooltip.Full-stock.mode=Full-stock Mode
 ae2fc.tooltip.Full-stock.mode.hint=Stocked items and fluids always visible to storage busses and only after all are fully stocked following the replenisher being fully emptied, and always fully restocked
+ae2fc.tooltip.Partial-stock.mode=Partial-stock Mode
+ae2fc.tooltip.Partial-stock.mode.hint=Stocked items and fluids are not accessible if no slots are restocked or if one or more slots are empty. Contents regain accessibility if one or more slots are restocked and if no slots are empty. Restocks after stocked items and fluids are at least partially emptied.
 ae2fc.tooltip.Normal.mode=Normal Mode
 ae2fc.tooltip.Normal.mode.hint=Stocked items and fluids always visible to storage busses, and only restocked when below 50%
 
