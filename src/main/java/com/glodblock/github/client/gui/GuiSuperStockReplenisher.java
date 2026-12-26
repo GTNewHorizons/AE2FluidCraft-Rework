@@ -31,7 +31,6 @@ public class GuiSuperStockReplenisher extends AEBaseGui {
     private final DecimalFormat df = new DecimalFormat("#.#");
     private Map<Integer, IAEStack<?>> list = new HashMap<>();
     private final ContainerSuperStockReplenisher containerSuperStockReplenisher;
-    private final TileSuperStockReplenisher tileSuperStockReplenisher;
 
     private final VirtualMEPhantomSlotPrecise[] configFluidsSlots = new VirtualMEPhantomSlotPrecise[9];
     private final VirtualMEPhantomSlotPrecise[] configItemsSlots = new VirtualMEPhantomSlotPrecise[63];
@@ -42,7 +41,7 @@ public class GuiSuperStockReplenisher extends AEBaseGui {
         super(new ContainerSuperStockReplenisher(ipl, tile));
 
         this.containerSuperStockReplenisher = (ContainerSuperStockReplenisher) inventorySlots;
-        this.tileSuperStockReplenisher = tile;
+        tile = this.containerSuperStockReplenisher.getTile();
 
         this.ySize = 251;
         this.xSize = 216;

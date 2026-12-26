@@ -139,18 +139,20 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
             IAEStack<?> configFluid = configFluids.getAEStackInSlot(i);
             if (configFluid instanceof IAEFluidStack fs) {
                 IAEFluidStack ifs = fs.copy();
-                if (invFluid == null) requestFluid(ifs, i);
+                if ((invFluid == null && (!this.isFullStockMode()))
+                        || (invFluid == null && this.isFullStockMode() && this.isNeedsFullyStocked()))
+                    requestFluid(ifs, i);
                 else if (invFluid.equals(ifs)) {
                     long invSize = invFluid.getStackSize();
                     long confSize = ifs.getStackSize();
-                    if (!this.isFullStockMode() && (invSize < confSize / 2f)
+                    if ((!this.isFullStockMode() && (invSize < confSize / 2f))
                             || (this.isFullStockMode() && (invSize < confSize))) {
                         ifs.setStackSize(confSize - invSize);
                         requestFluid(ifs, i);
                     } else if (invSize > confSize) {
                         returnFluid(i, invSize - confSize);
                     }
-                } else {
+                } else if (invFluid != null) {
                     returnFluid(i, Long.MAX_VALUE);
                 }
             } else if (invFluid != null) {
@@ -165,7 +167,9 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
             IAEStack<?> configItem = configItems.getAEStackInSlot(i);
             if (configItem instanceof IAEItemStack ais) {
                 IAEItemStack is = ais.copy();
-                if (invItem == null) requestItem(is, i);
+                if ((invItem == null && (!this.isFullStockMode()))
+                        || (invItem == null && this.isFullStockMode() && this.isNeedsFullyStocked()))
+                    requestItem(is, i);
                 else if (is.equals(invItem)) {
                     int invSize = invItem.stackSize;
                     int confSize = (int) is.getStackSize();
@@ -176,7 +180,7 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
                     } else if (invItem.stackSize > confSize) {
                         returnItem(i, invItem.stackSize - confSize);
                     }
-                } else {
+                } else if (invItem != null) {
                     returnItem(i, Integer.MAX_VALUE);
                 }
             } else if (invItem != null) {
@@ -424,8 +428,8 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
     }
 
     public void notifyNeighbors() {
+        this.markDirty();
         if (this.getWorldObj() != null) {
-            this.markDirty();
             this.getWorldObj().notifyBlocksOfNeighborChange(this.xCoord, this.yCoord, this.zCoord, this.getBlockType());
         }
     }
@@ -568,12 +572,12 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
 
     @Override
     public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain) {
-        return (this.isFullStockMode() && !this.isSlotsAccessible()) ? null : invFluids.drain(from, resource, doDrain);
+        return (this.isSlotsAccessible()) ? invFluids.drain(from, resource, doDrain) : null;
     }
 
     @Override
     public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain) {
-        return (this.isFullStockMode() && !this.isSlotsAccessible()) ? null : invFluids.drain(from, maxDrain, doDrain);
+        return (this.isSlotsAccessible()) ? invFluids.drain(from, maxDrain, doDrain) : null;
     }
 
     @Override
@@ -583,18 +587,16 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
 
     @Override
     public boolean canDrain(ForgeDirection from, Fluid fluid) {
-        return (this.isFullStockMode() && !this.isSlotsAccessible()) ? false : invFluids.canDrain(from, fluid);
+        return (this.isSlotsAccessible()) ? invFluids.canDrain(from, fluid) : false;
     }
 
     @Override
     public FluidTankInfo[] getTankInfo(ForgeDirection from) {
-        return (this.isFullStockMode() && !this.isSlotsAccessible()) ? new FluidTankInfo[0]
-                : invFluids.getTankInfo(from);
+        return (this.isSlotsAccessible()) ? invFluids.getTankInfo(from) : new FluidTankInfo[0];
     }
 
     @Override
     public void onFluidInventoryChanged(IAEFluidTank inv, int slot) {
-        this.markDirty();
         checkSlotsAccessible();
     }
 
@@ -632,7 +634,6 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         configFluids.readFromNBT(data, "configFluids");
         cell.readFromNBT(data, "cellHolder");
         isFullStockMode = data.getBoolean("isFullStockMode");
-        checkSlotsAccessible();
         isSlotsAccessible = data.getBoolean("isSlotsAccessible");
         totalBytes = data.getLong("totalBytes");
         getProxy().setIdlePowerUsage(data.getDouble("powerDraw"));
@@ -647,6 +648,7 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         configFluids.writeToNBT(data, "configFluids");
         cell.writeToNBT(data, "cellHolder");
         data.setBoolean("isFullStockMode", isFullStockMode);
+        checkSlotsAccessible();
         data.setBoolean("isSlotsAccessible", isSlotsAccessible);
         data.setLong("totalBytes", totalBytes);
         data.setDouble("powerDraw", getProxy().getIdlePowerUsage());
