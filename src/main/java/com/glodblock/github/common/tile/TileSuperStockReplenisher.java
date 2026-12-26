@@ -150,7 +150,7 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
 
         this.needReCountStoredFluids = true;
         this.needReCountStoredItems = true;
-      
+
         this.isConfigSlotChanged = false;
 
         if (this.isPartialStockMode()) {
@@ -169,17 +169,18 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
             if (configFluid instanceof IAEFluidStack fs) {
                 IAEFluidStack ifs = fs.copy();
                 if ((invFluidIsNull && (!this.isFullStockMode())) || (invFluidIsNull && this.isFullStockMode()
-                        && (this.isNeedsFullyStocked() || this.isConfigSlotChanged)))
+                        && (this.isNeedsFullyStocked() || this.isConfigSlotChanged))) {
                     requestFluid(ifs, i);
                     if (invFluids.getFluidInSlot(i) != null) {
                         this.invChange = true;
                     }
                 } else if (invFluidIsNull) continue;
-                  else if (invFluid.equals(ifs)) {
+                else if (invFluid.equals(ifs)) {
                     long invSize = invFluid.getStackSize();
                     long confSize = ifs.getStackSize();
                     if ((!this.isFullStockMode() && !this.isPartialStockMode() && (invSize < confSize / 2f))
-                            || (this.isPartialStockMode() && (invSize < confSize))) || (this.isFullStockMode() && this.isConfigSlotChanged && (invSize < confSize))) {
+                            || (this.isPartialStockMode() && (invSize < confSize))
+                            || (this.isFullStockMode() && this.isConfigSlotChanged && (invSize < confSize))) {
                         ifs.setStackSize(confSize - invSize);
                         requestFluid(ifs, i);
                     } else if (invSize > confSize) {
@@ -207,17 +208,18 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
             if (configItem instanceof IAEItemStack ais) {
                 IAEItemStack is = ais.copy();
                 if ((invItemIsNull && (!this.isFullStockMode())) || (invItemIsNull && this.isFullStockMode()
-                        && (this.isNeedsFullyStocked() || this.isConfigSlotChanged)))
+                        && (this.isNeedsFullyStocked() || this.isConfigSlotChanged))) {
                     requestItem(is, i);
                     if (invItems.getStackInSlot(i) != null) {
                         this.invChange = true;
                     }
                 } else if (invItemIsNull) continue;
-                  else if (is.equals(invItem)) {
+                else if (is.equals(invItem)) {
                     int invSize = invItem.stackSize;
                     int confSize = (int) is.getStackSize();
                     if ((!this.isFullStockMode() && !this.isPartialStockMode() && (invSize < confSize / 2f))
-                            || (this.isPartialStockMode() && (invSize < confSize))) || (this.isFullStockMode() && this.isConfigSlotChanged && (invSize < confSize))) {
+                            || (this.isPartialStockMode() && (invSize < confSize))
+                            || (this.isFullStockMode() && this.isConfigSlotChanged && (invSize < confSize))) {
                         is.setStackSize(confSize - invSize);
                         requestItem(is, i);
                     } else if (invItem.stackSize > confSize) {
