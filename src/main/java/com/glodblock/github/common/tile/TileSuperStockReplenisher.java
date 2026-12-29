@@ -804,8 +804,10 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         cell.readFromNBT(data, "cellHolder");
         isFullStockMode = data.getBoolean("isFullStockMode");
         isPartialStockMode = data.getBoolean("isPartialStockMode");
+        isNeedsPartiallyStocked = data.getBoolean("isNeedsPartiallyStocked");
         isNeedsFullyStocked = data.getBoolean("isNeedsFullyStocked");
         isFullyStocked = data.getBoolean("isFullyStocked");
+        invChange = data.getBoolean("invChange");
         isSlotsAccessible = data.getBoolean("isSlotsAccessible");
         totalBytes = data.getLong("totalBytes");
         getProxy().setIdlePowerUsage(data.getDouble("powerDraw"));
@@ -822,8 +824,10 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         data.setBoolean("isFullStockMode", isFullStockMode);
         data.setBoolean("isPartialStockMode", isPartialStockMode);
         checkSlotsAccessible();
+        data.setBoolean("isNeedsPartiallyStocked", isNeedsPartiallyStocked);
         data.setBoolean("isNeedsFullyStocked", isNeedsFullyStocked);
         data.setBoolean("isFullyStocked", isFullyStocked);
+        data.setBoolean("invChange", invChange);
         data.setBoolean("isSlotsAccessible", isSlotsAccessible);
         data.setLong("totalBytes", totalBytes);
         data.setDouble("powerDraw", getProxy().getIdlePowerUsage());
