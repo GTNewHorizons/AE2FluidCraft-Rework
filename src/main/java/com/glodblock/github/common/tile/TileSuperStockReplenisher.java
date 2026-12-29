@@ -111,6 +111,7 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
     protected boolean isFullStockMode;
     protected boolean isSlotsAccessible;
     protected boolean isNeedsFullyStocked;
+    protected boolean isFullyStocked;
     protected boolean isConfigSlotChanged;
     protected boolean modeChange;
 
@@ -126,12 +127,13 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         this.isFullStockMode = false;
         this.isSlotsAccessible = true;
         this.isNeedsFullyStocked = false;
+        this.isFullyStocked = false;
         this.isConfigSlotChanged = false;
         this.modeChange = false;
     }
 
     private TickRateModulation doWork() {
-        final TickRateModulation tickRateModulation;
+        TickRateModulation tickRateModulation;
 
         if (this.isFullStockMode()) {
             if (this.isNeedsFullyStocked()) {
@@ -141,6 +143,10 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
 
         this.fletchFluids();
         this.fletchItems();
+
+        if (this.isFullStockMode()) {
+            if (!this.isFullyStocked()) tickRateModulation = TickRateModulation.SLOWER;
+        }
 
         this.needReCountStoredFluids = true;
         this.needReCountStoredItems = true;
@@ -165,7 +171,8 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
                     long invSize = invFluid.getStackSize();
                     long confSize = ifs.getStackSize();
                     if ((!this.isFullStockMode() && (invSize < confSize / 2f))
-                            || (this.isFullStockMode() && this.isConfigSlotChanged && (invSize < confSize))) {
+                            || (this.isFullStockMode() && (invSize < confSize)
+                                    && (this.isNeedsFullyStocked() || this.isConfigSlotChanged))) {
                         ifs.setStackSize(confSize - invSize);
                         requestFluid(ifs, i);
                     } else if (invSize > confSize) {
@@ -195,7 +202,8 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
                     int invSize = invItem.stackSize;
                     int confSize = (int) is.getStackSize();
                     if ((!this.isFullStockMode() && (invSize < confSize / 2f))
-                            || (this.isFullStockMode() && this.isConfigSlotChanged && (invSize < confSize))) {
+                            || (this.isFullStockMode() && (invSize < confSize)
+                                    && (this.isNeedsFullyStocked() || this.isConfigSlotChanged))) {
                         is.setStackSize(confSize - invSize);
                         requestItem(is, i);
                     } else if (invItem.stackSize > confSize) {
@@ -655,6 +663,8 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         configFluids.readFromNBT(data, "configFluids");
         cell.readFromNBT(data, "cellHolder");
         isFullStockMode = data.getBoolean("isFullStockMode");
+        isNeedsFullyStocked = data.getBoolean("isNeedsFullyStocked");
+        isFullyStocked = data.getBoolean("isFullyStocked");
         isSlotsAccessible = data.getBoolean("isSlotsAccessible");
         totalBytes = data.getLong("totalBytes");
         getProxy().setIdlePowerUsage(data.getDouble("powerDraw"));
@@ -670,6 +680,8 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         cell.writeToNBT(data, "cellHolder");
         data.setBoolean("isFullStockMode", isFullStockMode);
         checkSlotsAccessible();
+        data.setBoolean("isNeedsFullyStocked", isNeedsFullyStocked);
+        data.setBoolean("isFullyStocked", isFullyStocked);
         data.setBoolean("isSlotsAccessible", isSlotsAccessible);
         data.setLong("totalBytes", totalBytes);
         data.setDouble("powerDraw", getProxy().getIdlePowerUsage());
