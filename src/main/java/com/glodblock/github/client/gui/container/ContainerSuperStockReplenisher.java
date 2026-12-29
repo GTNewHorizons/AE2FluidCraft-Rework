@@ -28,7 +28,7 @@ import appeng.container.interfaces.IVirtualSlotSource;
 import appeng.container.slot.SlotRestrictedInput;
 import appeng.container.sync.SyncManager;
 import appeng.container.sync.handlers.AEStackInventorySyncHandler;
-import appeng.container.sync.handlers.BooleanSyncHandler;
+import appeng.container.sync.handlers.IntSyncHandler;
 import appeng.tile.inventory.IAEStackInventory;
 import appeng.util.Platform;
 import appeng.util.item.AEItemStack;
@@ -47,7 +47,7 @@ public class ContainerSuperStockReplenisher extends AEBaseContainer implements I
     private final IAEStackInventory configItems;
     public final AEStackInventorySyncHandler configItemsSlots;
 
-    public final BooleanSyncHandler fullStockModeSync;
+    public final IntSyncHandler stockModeSync;
 
     @SideOnly(Side.CLIENT)
     private GuiFCImgButton modeButton;
@@ -62,11 +62,24 @@ public class ContainerSuperStockReplenisher extends AEBaseContainer implements I
         final SyncManager sm = this.getSyncManager();
         this.configFluidsSlots = sm.root().aeStackInventory("fluidConfig", this.configFluids);
         this.configItemsSlots = sm.root().aeStackInventory("itemConfig", this.configItems);
-        this.fullStockModeSync = sm.root().booleanSync("fullstockMode").onClientChange((oldValue, newValue) -> {
+        this.stockModeSync = sm.root().intSync("stockMode").onClientChange((oldValue, newValue) -> {
             if (this.modeButton != null) {
-                this.modeButton.set(newValue ? "fullstockMode" : "normalMode");
+                switch (newValue) {
+                    case 0:
+                        this.modeButton.set("normalMode");
+                        break;
+                    case 1:
+                        this.modeButton.set("fullstockMode");
+                        break;
+                    case 2:
+                        this.modeButton.set("partialstockMode");
+                        break;
+                }
             }
-        }).onServerChange((oldValue, newValue) -> this.tile.setFullStockMode(newValue));
+        }).onServerChange((oldValue, newValue) -> {
+            this.tile.setFullStockMode((newValue == 1));
+            this.tile.setPartialStockMode((newValue == 2));
+        });
 
         this.addSlotToContainer(
                 new SlotRestrictedInput(
@@ -114,8 +127,10 @@ public class ContainerSuperStockReplenisher extends AEBaseContainer implements I
                 }
             }
 
-            if (Platform.isServer()) this.setFullStockMode(this.tile.isFullStockMode());
-
+            if (Platform.isServer()) {
+                this.setFullStockMode(this.tile.isFullStockMode());
+                this.setPartialStockMode(this.tile.isPartialStockMode());
+            }
         }
 
         this.lastUpdated++;
@@ -176,15 +191,35 @@ public class ContainerSuperStockReplenisher extends AEBaseContainer implements I
         return this.tile;
     }
 
+    public boolean isNormalStockMode() {
+        if (this.stockModeSync.get() == 0) return true;
+        return false;
+    }
+
+    public void setNormalStockMode(final boolean normalStockMode) {
+        if (normalStockMode) this.stockModeSync.set(0);
+    }
+
     public boolean isFullStockMode() {
-        return this.fullStockModeSync.get();
+        if (this.stockModeSync.get() == 1) return true;
+        return false;
     }
 
     public void setFullStockMode(final boolean fullStockMode) {
-        this.fullStockModeSync.set(fullStockMode);
+        if (fullStockMode) this.stockModeSync.set(1);
+    }
+
+    public boolean isPartialStockMode() {
+        if (this.stockModeSync.get() == 2) return true;
+        return false;
+    }
+
+    public void setPartialStockMode(final boolean partialStockMode) {
+        if (partialStockMode) this.stockModeSync.set(2);
     }
 
     public void markDirty() {
-        this.fullStockModeSync.markDirty();
+        this.stockModeSync.markDirty();
     }
+
 }
