@@ -113,6 +113,7 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
     protected boolean isNeedsPartiallyStocked;
     protected boolean isFullStockMode;
     protected boolean isNeedsFullyStocked;
+    protected boolean isFullyStocked;
     protected boolean isConfigSlotChanged;
     protected boolean modeChange;
     private boolean invChange;
@@ -131,13 +132,14 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         this.isNeedsPartiallyStocked = false;
         this.isFullStockMode = false;
         this.isNeedsFullyStocked = false;
+        this.isFullyStocked = false;
         this.isConfigSlotChanged = false;
         this.modeChange = false;
         this.invChange = false;
     }
 
     private TickRateModulation doWork() {
-        final TickRateModulation tickRateModulation;
+        TickRateModulation tickRateModulation;
 
         if (this.isFullStockMode()) {
             if (this.isNeedsFullyStocked()) {
@@ -147,6 +149,10 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
 
         this.fletchFluids();
         this.fletchItems();
+
+        if (this.isFullStockMode()) {
+            if (!this.isFullyStocked()) tickRateModulation = TickRateModulation.SLOWER;
+        }
 
         this.needReCountStoredFluids = true;
         this.needReCountStoredItems = true;
@@ -180,7 +186,8 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
                     long confSize = ifs.getStackSize();
                     if ((!this.isFullStockMode() && !this.isPartialStockMode() && (invSize < confSize / 2f))
                             || (this.isPartialStockMode() && (invSize < confSize))
-                            || (this.isFullStockMode() && this.isConfigSlotChanged && (invSize < confSize))) {
+                            || (this.isFullStockMode() && (invSize < confSize)
+                                    && (this.isNeedsFullyStocked() || this.isConfigSlotChanged))) {
                         ifs.setStackSize(confSize - invSize);
                         requestFluid(ifs, i);
                     } else if (invSize > confSize) {
@@ -219,7 +226,8 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
                     int confSize = (int) is.getStackSize();
                     if ((!this.isFullStockMode() && !this.isPartialStockMode() && (invSize < confSize / 2f))
                             || (this.isPartialStockMode() && (invSize < confSize))
-                            || (this.isFullStockMode() && this.isConfigSlotChanged && (invSize < confSize))) {
+                            || (this.isFullStockMode() && (invSize < confSize)
+                                    && (this.isNeedsFullyStocked() || this.isConfigSlotChanged))) {
                         is.setStackSize(confSize - invSize);
                         requestItem(is, i);
                     } else if (invItem.stackSize > confSize) {
@@ -796,6 +804,8 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         cell.readFromNBT(data, "cellHolder");
         isFullStockMode = data.getBoolean("isFullStockMode");
         isPartialStockMode = data.getBoolean("isPartialStockMode");
+        isNeedsFullyStocked = data.getBoolean("isNeedsFullyStocked");
+        isFullyStocked = data.getBoolean("isFullyStocked");
         isSlotsAccessible = data.getBoolean("isSlotsAccessible");
         totalBytes = data.getLong("totalBytes");
         getProxy().setIdlePowerUsage(data.getDouble("powerDraw"));
@@ -812,6 +822,8 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         data.setBoolean("isFullStockMode", isFullStockMode);
         data.setBoolean("isPartialStockMode", isPartialStockMode);
         checkSlotsAccessible();
+        data.setBoolean("isNeedsFullyStocked", isNeedsFullyStocked);
+        data.setBoolean("isFullyStocked", isFullyStocked);
         data.setBoolean("isSlotsAccessible", isSlotsAccessible);
         data.setLong("totalBytes", totalBytes);
         data.setDouble("powerDraw", getProxy().getIdlePowerUsage());
