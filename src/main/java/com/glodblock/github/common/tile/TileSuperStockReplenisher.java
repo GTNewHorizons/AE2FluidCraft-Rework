@@ -156,7 +156,7 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
 
         this.needReCountStoredFluids = true;
         this.needReCountStoredItems = true;
-      
+
         this.isConfigSlotChanged = false;
 
         if (this.isPartialStockMode()) {
@@ -826,7 +826,7 @@ public class TileSuperStockReplenisher extends AENetworkInvTile implements IAEFl
         checkSlotsAccessible();
         data.setBoolean("isNeedsPartiallyStocked", isNeedsPartiallyStocked);
         data.setBoolean("isNeedsFullyStocked", isNeedsFullyStocked);
-        data.setBoolean("isFullyStocked", isFullyStocked); 
+        data.setBoolean("isFullyStocked", isFullyStocked);
         data.setBoolean("invChange", invChange);
         data.setBoolean("isSlotsAccessible", isSlotsAccessible);
         data.setLong("totalBytes", totalBytes);
