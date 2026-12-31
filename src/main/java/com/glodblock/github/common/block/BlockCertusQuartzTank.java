@@ -140,10 +140,13 @@ public class BlockCertusQuartzTank extends BaseBlockContainer implements IRegist
                 return false;
             }
 
-            int amountFilled = tank.fill(ForgeDirection.UNKNOWN, fluid, true);
-            if (amountFilled > 0 && !isCreativeMode) {
-                ItemStack empty = FluidContainerRegistry.drainFluidContainer(itemInHand);
-                replaceItemInInventory(worldObj, player, itemInHand, empty);
+            // The container can only be emptied as a whole
+            if (tank.fill(ForgeDirection.UNKNOWN, fluid, false) == fluid.amount) {
+                tank.fill(ForgeDirection.UNKNOWN, fluid, true);
+                if (!isCreativeMode) {
+                    ItemStack empty = FluidContainerRegistry.drainFluidContainer(itemInHand);
+                    replaceItemInInventory(worldObj, player, itemInHand, empty);
+                }
             }
 
             return true;
@@ -182,10 +185,13 @@ public class BlockCertusQuartzTank extends BaseBlockContainer implements IRegist
             } else {
                 // Fill the container in hand from the tank
                 int containerCapacity = fluidContainer.getCapacity(itemInHand);
-                FluidStack drained = tank.drain(ForgeDirection.UNKNOWN, containerCapacity, true);
-                if (drained != null && drained.amount > 0 && !isCreativeMode) {
-                    fluidContainer.fill(singleContainerItem, drained, true);
-                    replaceItemInInventory(worldObj, player, itemInHand, singleContainerItem);
+                FluidStack available = tank.drain(ForgeDirection.UNKNOWN, containerCapacity, false);
+                if (available != null && available.amount > 0) {
+                    int accepted = fluidContainer.fill(singleContainerItem, available, true);
+                    tank.drain(ForgeDirection.UNKNOWN, accepted, true);
+                    if (accepted > 0 && !isCreativeMode) {
+                        replaceItemInInventory(worldObj, player, itemInHand, singleContainerItem);
+                    }
                 }
             }
 

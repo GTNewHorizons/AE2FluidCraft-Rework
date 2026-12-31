@@ -92,6 +92,11 @@ public class ContainerSuperStockReplenisher extends AEBaseContainer implements I
     }
 
     @Override
+    public ItemStack transferStackInSlot(EntityPlayer player, int slotId) {
+        return slotId == 0 && isConfigurated() ? null : super.transferStackInSlot(player, slotId);
+    }
+
+    @Override
     public void swapSlotContents(int slotA, int slotB) {
         if ((slotA == 0 || slotB == 0) && isConfigurated()) return;
         super.swapSlotContents(slotA, slotB);
@@ -142,7 +147,7 @@ public class ContainerSuperStockReplenisher extends AEBaseContainer implements I
             long currentBytes = 0;
             long newBytes = -1;
 
-            if (s.getStack().getItem() instanceof IStorageCell isc) currentBytes = isc.getBytesLong(is);
+            if (s.getStack().getItem() instanceof IStorageCell isc) currentBytes = isc.getBytesLong(s.getStack());
 
             if (is.getItem() instanceof IStorageCell isc) newBytes = isc.getBytesLong(is);
 
