@@ -140,16 +140,19 @@ public class BlockCertusQuartzTank extends BaseBlockContainer implements IRegist
                 return false;
             }
 
-            int amountFilled = tank.fill(ForgeDirection.UNKNOWN, fluid, true);
-            if (amountFilled > 0 && !isCreativeMode) {
-                ItemStack empty = FluidContainerRegistry.drainFluidContainer(itemInHand);
-                replaceItemInInventory(worldObj, player, itemInHand, empty);
+            // The container can only be emptied as a whole
+            if (tank.fill(ForgeDirection.UNKNOWN, fluid, false) == fluid.amount) {
+                tank.fill(ForgeDirection.UNKNOWN, fluid, true);
+                if (!isCreativeMode) {
+                    ItemStack empty = FluidContainerRegistry.drainFluidContainer(itemInHand);
+                    replaceItemInInventory(worldObj, player, itemInHand, empty);
+                }
             }
 
             return true;
         } else if (FluidContainerRegistry.isEmptyContainer(itemInHand)) {
             // Fill the container in hand from the tank
-            FluidStack available = tank.getTankInfo(true)[0].fluid;
+            FluidStack available = tank.drain(ForgeDirection.UNKNOWN, Integer.MAX_VALUE, false);
             ItemStack filled = FluidContainerRegistry.fillFluidContainer(available, itemInHand);
             FluidStack fluid = FluidContainerRegistry.getFluidForFilledItem(filled);
 
@@ -174,18 +177,21 @@ public class BlockCertusQuartzTank extends BaseBlockContainer implements IRegist
 
             if (fluid != null && fluid.amount > 0) {
                 // Fill the tank from the container in hand
-                int filled = tank.fill(ForgeDirection.UNKNOWN, fluid, true);
-                if (filled > 0 && !isCreativeMode) {
-                    fluidContainer.drain(singleContainerItem, filled, true);
+                int space = tank.fill(ForgeDirection.UNKNOWN, fluid, false);
+                FluidStack drained = fluidContainer.drain(singleContainerItem, space, true);
+                if (tank.fill(ForgeDirection.UNKNOWN, drained, true) > 0 && !isCreativeMode) {
                     replaceItemInInventory(worldObj, player, itemInHand, singleContainerItem);
                 }
             } else {
                 // Fill the container in hand from the tank
                 int containerCapacity = fluidContainer.getCapacity(itemInHand);
-                FluidStack drained = tank.drain(ForgeDirection.UNKNOWN, containerCapacity, true);
-                if (drained != null && drained.amount > 0 && !isCreativeMode) {
-                    fluidContainer.fill(singleContainerItem, drained, true);
-                    replaceItemInInventory(worldObj, player, itemInHand, singleContainerItem);
+                FluidStack available = tank.drain(ForgeDirection.UNKNOWN, containerCapacity, false);
+                if (available != null && available.amount > 0) {
+                    int accepted = fluidContainer.fill(singleContainerItem, available, true);
+                    tank.drain(ForgeDirection.UNKNOWN, accepted, true);
+                    if (accepted > 0 && !isCreativeMode) {
+                        replaceItemInInventory(worldObj, player, itemInHand, singleContainerItem);
+                    }
                 }
             }
 
