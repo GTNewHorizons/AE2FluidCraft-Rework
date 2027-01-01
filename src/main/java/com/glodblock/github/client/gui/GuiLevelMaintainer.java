@@ -497,7 +497,7 @@ public class GuiLevelMaintainer extends GuiSub {
                 this.textField.setTextColor(FCGuiColors.guiLevelMaintainerError.getColor());
             } else {
                 this.amount = (long) ArithHelper.round(result, 0);
-                this.textField.setTextColor(FCGuiColors.guiTextColorGray.getColor());
+                this.textField.setTextColor(FCGuiColors.guiTextColorWhite.getColor());
             }
 
             IAEStack<?> stack = component[this.componentIndex].getStack();
